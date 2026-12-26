@@ -1,6 +1,7 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent as ReactDragEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Handle, Position, useConnection, useStore as useFlowStore, type Node, type NodeProps } from "@xyflow/react";
 import { activeRollOf, chatNumberOf, cacheReadShareOf, childIdsOf, edgesAtSide, isOnFlowAxis, isOutputSide, SIDES, usedSidesOf, type Side, formatCost, formatDuration, formatTokens, isChosen, isInFlight, isStale, isSummaryUsable, NODE_MAX_HEIGHT, NODE_MAX_WIDTH, preferredPermissionMode, UNSET_CHOICE, lockedNodeIds, minSizeOf, partsOfRoll, rollNumbersOf, subagentIdsOf, type GraphNode, type Part } from "@branchboard/core";
+import { clickNode, doubleClickNode, groupOf, NO_GROUPS, useFindGroups } from "../findGroups";
 import { availableNodeActions, commitGraphEdit, createAndFocus } from "../actions";
 import { fetchWorkspaceFiles } from "../api";
 import { attachToNode, droppedFiles, hasFiles } from "../attachments";
@@ -351,6 +352,30 @@ const ChatBody = ({ node, parts, roll }: { node: GraphNode; parts: Part[]; roll:
   );
 };
 
+const ChatNumber = ({ nodeId, number }: { nodeId: string; number: number }) => {
+  const boardId = useBoard((state) => state.board?.id);
+  const color = useFindGroups((state) => (boardId ? groupOf(state.boards[boardId] ?? NO_GROUPS, nodeId)?.color : undefined));
+  const change = useFindGroups((state) => state.change);
+  return (
+    <button
+      className={`node-number nodrag nopan${color ? " is-grouped" : ""}`}
+      style={color ? { background: color } : undefined}
+      title="Chat number. Click to add to a search group, double-click to finish the group"
+      aria-pressed={color !== undefined}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (boardId && event.detail <= 1) change(boardId, (board) => clickNode(board, nodeId));
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        if (boardId) change(boardId, (board) => doubleClickNode(board, nodeId));
+      }}
+    >
+      {number}
+    </button>
+  );
+};
+
 const TitleLabel = ({ node }: { node: GraphNode }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(node.title);
@@ -652,7 +677,7 @@ const NodeShellComponent = ({ data, selected }: NodeProps<BranchNode>) => {
           <TitleLabel node={node} />
           {node.pinned && <span className="pin-mark" title="Pinned: it cannot be moved or resized"><Icon name="pin" /></span>}
           {!isLowDetail && <CommentsChip node={node} zoom={zoom} />}
-          {chatNumber !== undefined && <span className="node-number" title="Chat number, in order of creation">{chatNumber}</span>}
+          {chatNumber !== undefined && <ChatNumber nodeId={node.id} number={chatNumber} />}
         </div>
         {isLowDetail && <CommentsChip node={node} zoom={zoom} />}
         {(node.kind === "turn" || node.kind === "subagent") && <Badges node={node} stale={stale} isBlocked={isBlocked} summaryState={summaryState} />}

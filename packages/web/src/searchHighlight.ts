@@ -39,8 +39,8 @@ const rangesIn = (root: Element, needle: string, limit = MAX_RANGES): Range[] =>
   return ranges;
 };
 
-const rangesOfQuery = (needle: string, nodeId?: string): Range[] => {
-  const roots = nodeId ? [nodeElementOf(nodeId)].filter((element): element is Element => element !== undefined) : [...document.querySelectorAll(NODE_SELECTOR)];
+const rangesOfQuery = (needle: string, nodeIds?: string): Range[] => {
+  const roots = nodeIds !== undefined ? nodeIds.split(" ").map(nodeElementOf).filter((element): element is Element => element !== undefined) : [...document.querySelectorAll(NODE_SELECTOR)];
   return roots.flatMap((root) => rangesIn(root, needle));
 };
 
@@ -142,18 +142,18 @@ export const revealHit = async (hit: SearchHit, needle: string, settleMs: number
 
 export const clearCurrentHighlight = () => registry()?.delete(CURRENT_HIGHLIGHT_NAME);
 
-export const useSearchHighlights = (query: string, refreshKey: unknown, scopeNodeId: string | undefined) => {
+export const useSearchHighlights = (query: string, refreshKey: unknown, scopeNodeIds: string | undefined) => {
   useEffect(() => {
     const highlights = registry();
     const needle = query.trim().toLowerCase();
     if (!highlights) return;
     const timer = setTimeout(() => {
-      const found = needle ? rangesOfQuery(needle, scopeNodeId) : [];
+      const found = needle ? rangesOfQuery(needle, scopeNodeIds) : [];
       if (found.length > 0) highlights.set(HIGHLIGHT_NAME, new Highlight(...found));
       else highlights.delete(HIGHLIGHT_NAME);
     }, HIGHLIGHT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [query, refreshKey, scopeNodeId]);
+  }, [query, refreshKey, scopeNodeIds]);
   useEffect(
     () => () => {
       registry()?.delete(HIGHLIGHT_NAME);
