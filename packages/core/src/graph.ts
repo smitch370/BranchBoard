@@ -504,6 +504,7 @@ const editNode: EditKind<EditOf<"editNode">> = {
     if (!node) return "That node no longer exists";
     if (!Object.keys(edit.fields).every((key) => (EDITABLE_NODE_FIELDS as readonly string[]).includes(key))) return "That field cannot be edited";
     if (!Object.entries(edit.fields).every(([key, value]) => isValidFieldValue(key, value))) return "That value is not valid for this field";
+    if (Object.keys(edit.fields).join() === "permissionMode") return isInFlight(node) ? "Stop the run before changing its permission mode" : undefined;
     const touchesRunFields = ["prompt", "forceAssemble", ...RUN_CHOICE_KEYS].some((key) => key in edit.fields);
     if (!touchesRunFields) return undefined;
     if (!isPromptEditable(node)) return "A finished node cannot change. Use Edit to reopen it";

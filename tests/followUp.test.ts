@@ -12,6 +12,8 @@ const PORT = 47391;
 const directory = mkdtempSync(join(tmpdir(), "branchboard-follow-up-"));
 const runs: { input: string; forkedFrom?: string; sessionId: string }[] = [];
 
+const modes: (string | undefined)[] = [];
+
 const scripted: RuntimeSteps<any, any> = {
   ...fakeRuntime,
   openSession: async (plan, scope) => {
@@ -20,6 +22,7 @@ const scripted: RuntimeSteps<any, any> = {
     return { ...(await fakeRuntime.openSession(plan, scope)), sessionId };
   },
   execute: async function* (session, input, scope) {
+    modes.push(scope.permissionMode);
     runs.at(-1)!.input = input;
     scope.setRuntimeRef({ sessionId: session.sessionId });
     yield { type: "chunk", text: `answer ${runs.length}` };
@@ -76,5 +79,20 @@ describe("follow-ups in one node", () => {
 
     await command({ type: "editNode", boardId: created, nodeId: parent, fields: { title: "Parent name" } });
     expect(await boardTitle()).toBe("Parent name");
+  });
+
+  it("lets a finished chat change its permission mode, and uses it for the next run", async () => {
+    const created = (await command({ type: "createBoard", title: "Modes", workspacePath: directory, mode: "fake" })).json.id;
+    const nodeId = (await command({ type: "reply", boardId: created, parentIds: [], prompt: "first" })).json.nodeId;
+    await client.waitForStatus(created, nodeId, "done");
+
+    const changed = await command({ type: "editNode", boardId: created, nodeId, fields: { permissionMode: "plan" } });
+    expect(changed.status).toBe(200);
+    await command({ type: "followUp", boardId: created, nodeId, prompt: "again" });
+    await client.waitForStatus(created, nodeId, "done");
+    expect(modes.at(-1)).toBe("plan");
+
+    const refused = await command({ type: "editNode", boardId: created, nodeId, fields: { permissionMode: "plan", model: "other" } });
+    expect(refused.status).not.toBe(200);
   });
 });
