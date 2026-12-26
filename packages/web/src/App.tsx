@@ -4,6 +4,7 @@ import { handleShortcut } from "./actions";
 import { BoardBar } from "./components/BoardBar";
 import { Canvas } from "./components/Canvas";
 import { ImagePreviewLayer } from "./components/ImagePreview";
+import { FindPanel } from "./components/FindPanel";
 import { ModifierHints } from "./components/ModifierHints";
 import { RunsOverlay } from "./components/RunsOverlay";
 import { CommentMenu } from "./components/Comments";
@@ -102,6 +103,7 @@ export const App = () => {
               <CommentMenu />
               <ModifierHints />
               <RunsOverlay />
+              <FindPanel key={board.id} />
             </main>
             {isReaderOpen && <ReaderPanel />}
             {isContextPanelOpen && <ContextPanel />}

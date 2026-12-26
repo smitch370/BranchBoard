@@ -775,3 +775,14 @@ button.reader-title:hover { color: var(--accent-text); text-decoration: underlin
 .node-wrapper:hover .title-edit, .node-wrapper.selected .title-edit, .title-edit:focus-visible { opacity: 1; }
 .node-number { flex: none; min-width: 18px; margin-left: auto; padding: 0 6px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; color: var(--muted); }
 .comments-chip + .node-number { margin-left: 0; }
+button.node-number { cursor: pointer; }
+.node-number.is-grouped { background-clip: border-box; border-color: transparent; color: #fff; }
+.find-panel { position: absolute; z-index: 7; top: 44px; right: 12px; display: flex; flex-direction: column; gap: 6px; width: 280px; max-height: min(520px, calc(100% - 60px)); padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 8px 28px var(--shadow); font-size: 12px; }
+.find-groups { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.find-swatch { width: 18px; height: 18px; padding: 0; border: 2px solid var(--card); border-radius: 50%; cursor: pointer; }
+.find-swatch.is-active { outline: 2px solid var(--text); }
+.find-remove { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+.find-status { color: var(--muted); }
+.find-results { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.find-title { display: flex; align-items: center; gap: 6px; }
+.find-title .node-number { margin-left: 0; }
