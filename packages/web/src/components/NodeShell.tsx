@@ -258,6 +258,9 @@ const FollowUpBox = ({ node }: { node: GraphNode }) => {
   const [prompt, setPrompt] = useState(() => followUpDrafts.get(node.id) ?? "");
   const [isSending, setIsSending] = useState(false);
   const editor = useRef<PromptEditorHandle>(null);
+  const catalog = useBoard((state) => state.catalog);
+  const permissionModes = catalog?.permissionModes ?? [];
+  const chosenMode = permissionModes.some((mode) => mode.id === node.permissionMode) ? node.permissionMode : catalog?.defaultPermissionMode;
   const change = (text: string) => {
     followUpDrafts.set(node.id, text);
     setPrompt(text);
@@ -289,6 +292,11 @@ const FollowUpBox = ({ node }: { node: GraphNode }) => {
             return true;
           }}
         />
+      }
+      leading={
+        permissionModes.length > 0 && chosenMode ? (
+          <ChipSelect icon="permission" title="Permission mode for the next run of this chat" value={chosenMode} options={permissionModes.map((mode) => ({ value: mode.id, label: mode.name }))} onChange={(value) => void sendBoardCommand({ type: "editNode", nodeId: node.id, fields: { permissionMode: value } })} />
+        ) : undefined
       }
       send={{ label: "Send (Enter)", disabled: !prompt.trim() || isSending, onClick: () => void send() }}
     />

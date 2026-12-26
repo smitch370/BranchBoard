@@ -767,6 +767,8 @@ button.reader-title:hover { color: var(--accent-text); text-decoration: underlin
 .follow-up .composer-editor .cm-content { padding: 7px 40px 7px 12px; }
 .composer.follow-up .composer-row { position: absolute; right: 4px; bottom: 4px; margin: 0; padding: 0; }
 .follow-up .send-split { margin: 0; }
+.follow-up:has(.chip-select) .composer-editor .cm-content { padding-right: 190px; }
+.follow-up .composer-chips:empty { display: none; }
 .follow-up .send-split .send-main { width: 28px; height: 28px; min-width: 28px; border-radius: 6px; }
 .title-edit { flex: none; display: inline-flex; padding: 0; border: 0; background: none; color: var(--muted); opacity: 0; }
 .title-edit .icon { width: 13px; height: 13px; }
