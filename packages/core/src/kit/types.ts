@@ -17,6 +17,7 @@ export interface TodoItem {
 
 export interface QuestionOption {
   label: string;
+  value?: string;
   description?: string;
 }
 
@@ -39,6 +40,7 @@ export interface QuestionSpec {
   key?: string;
   when?: QuestionCondition[];
   secret?: boolean;
+  choiceOnly?: boolean;
 }
 
 export interface CatalogCommand {

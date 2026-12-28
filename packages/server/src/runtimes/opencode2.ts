@@ -95,7 +95,7 @@ const BOOLEAN_OPTIONS = [{ label: YES_LABEL }, { label: NO_LABEL }];
 const questionOfField = (form: any, field: any): QuestionSpec => {
   const isQuestionForm = form.metadata?.kind === "question";
   const kind = FIELD_KINDS[field.type];
-  const options = kind === "boolean" ? BOOLEAN_OPTIONS : kind === "link" ? [{ label: LINK_DONE_LABEL }] : (field.options ?? []).map((option: any) => ({ label: option.label ?? option.value, description: option.description }));
+  const options = kind === "boolean" ? BOOLEAN_OPTIONS : kind === "link" ? [{ label: LINK_DONE_LABEL }] : (field.options ?? []).map((option: any) => ({ label: option.label ?? option.value, value: option.value, description: option.description }));
   return parseQuestionSpec({
     question: field.description ?? field.title ?? field.key,
     header: isQuestionForm ? field.title : [form.title, field.title].filter(Boolean).join(" · "),
@@ -106,6 +106,7 @@ const questionOfField = (form: any, field: any): QuestionSpec => {
     url: field.url,
     key: field.key,
     when: field.when,
+    choiceOnly: (field.options?.length ?? 0) > 0 && !field.custom,
   });
 };
 

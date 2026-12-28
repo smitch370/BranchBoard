@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { chatNumberOf } from "@branchboard/core";
 import { NO_GROUPS, removeGroup, useFindGroups } from "../findGroups";
-import { revealHit, useSearchHighlights } from "../searchHighlight";
+import { clearCurrentHighlight, restoreOpenedDetails, revealHit, useSearchHighlights } from "../searchHighlight";
 import { hitsOfNodes, type SearchHit } from "../searchHits";
 import { useBoard } from "../store";
 import { Icon } from "../kit/Icons";
@@ -21,7 +21,11 @@ export const FindPanel = () => {
   const needle = query.trim().toLowerCase();
   const hits = useMemo(() => (needle ? hitsOfNodes(nodes, parts, needle) : []), [nodes, parts, needle]);
   const [current, setCurrent] = useState(-1);
-  useEffect(() => setCurrent(-1), [needle, group?.id]);
+  useEffect(() => {
+    setCurrent(-1);
+    clearCurrentHighlight();
+    restoreOpenedDetails();
+  }, [needle, group?.id]);
   useSearchHighlights(query, `${group?.id}:${hits.length}:${current}`, nodes.map((node) => node.id).join(" "));
   if (!boardId || !group) return null;
   const select = async (index: number) => {

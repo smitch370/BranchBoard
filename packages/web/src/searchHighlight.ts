@@ -50,9 +50,9 @@ const isScrollable = (element: HTMLElement): boolean => {
 };
 
 const revealRange = (range: Range) => {
-  const target = range.getBoundingClientRect();
   for (let element = range.startContainer.parentElement; element && !element.matches(NODE_SELECTOR); element = element.parentElement) {
     if (!isScrollable(element)) continue;
+    const target = range.getBoundingClientRect();
     const box = element.getBoundingClientRect();
     element.scrollTop += target.top - box.top - box.height / 2;
   }
@@ -76,8 +76,19 @@ const pickRange = (ranges: Range[], hit: SearchHit): Range | undefined => {
 };
 
 let openedBySearch: HTMLDetailsElement[] = [];
+let expandedBySearch: HTMLButtonElement[] = [];
+
+const expandPromptAround = async (range: Range) => {
+  const toggle = range.startContainer.parentElement?.closest(".prompt-block.is-collapsed")?.querySelector<HTMLButtonElement>("button[aria-expanded]");
+  if (!toggle) return;
+  toggle.click();
+  expandedBySearch.push(toggle);
+  await wait(BODY_RENDER_MS);
+};
 
 export const restoreOpenedDetails = () => {
+  expandedBySearch.forEach((toggle) => toggle.getAttribute("aria-expanded") === "true" && toggle.click());
+  expandedBySearch = [];
   openedBySearch.forEach((details) => (details.open = false));
   openedBySearch = [];
 };
@@ -134,6 +145,7 @@ export const revealHit = async (hit: SearchHit, needle: string, settleMs: number
       ? await revealInToolCard(hit, needle, nodeElement)
       : pickRange(rangesIn(nodeElement, needle).filter((candidate) => !candidate.startContainer.parentElement?.closest(TOOL_SELECTOR)), hit);
   if (!range) return false;
+  await expandPromptAround(range);
   registry()?.set(CURRENT_HIGHLIGHT_NAME, new Highlight(range));
   revealRange(range);
   resetCanvasScroll();

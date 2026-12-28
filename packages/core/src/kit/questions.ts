@@ -38,6 +38,7 @@ export const parseQuestionSpec = (raw: any): QuestionSpec => ({
   header: raw?.header ? String(raw.header) : undefined,
   options: (raw?.options ?? []).map((option: any) => ({
     label: String(option?.label ?? option),
+    ...(typeof option?.value === "string" && option.value !== String(option?.label) ? { value: option.value } : {}),
     description: option?.description ? String(option.description) : undefined,
   })),
   multiple: Boolean(raw?.multiple ?? raw?.multiSelect),
@@ -47,6 +48,7 @@ export const parseQuestionSpec = (raw: any): QuestionSpec => ({
   ...(typeof raw?.key === "string" ? { key: raw.key } : {}),
   ...(Array.isArray(raw?.when) && raw.when.length > 0 ? { when: raw.when.filter(isCondition) } : {}),
   ...(raw?.secret || raw?.isSecret ? { secret: true } : {}),
+  ...(raw?.choiceOnly ? { choiceOnly: true } : {}),
 });
 
 export const SECRET_MASK = "••••••";
@@ -62,7 +64,7 @@ export type AnswerValue = string | number | boolean | string[];
 const NUMERIC_KINDS: Array<QuestionKind | undefined> = ["number", "integer"];
 
 export const answerValueOf = (spec: QuestionSpec, cell: string[]): AnswerValue | undefined => {
-  const picked = cell.map((entry) => entry.trim()).filter(Boolean);
+  const picked = cell.map((entry) => entry.trim()).filter(Boolean).map((entry) => spec.options.find((option) => option.label === entry)?.value ?? entry);
   if (spec.multiple) return picked;
   const [first] = picked;
   if (first === undefined) return undefined;
