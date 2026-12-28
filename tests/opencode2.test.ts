@@ -1,3 +1,4 @@
+import { answerValueOf, type QuestionSpec } from "@branchboard/core";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RunEvent } from "@branchboard/core";
@@ -78,8 +79,8 @@ describe("OpenCode 2 events", () => {
       title: "Questions",
       metadata: { kind: "question" },
       fields: [
-        { key: "q0", title: "Color", description: "Which color?", type: "string", options: [{ value: "Red", label: "Red", description: "warm" }, { value: "Blue", label: "Blue" }] },
-        { key: "q1", title: "Extras", description: "Which extras?", type: "multiselect", options: [{ value: "a", label: "A" }] },
+        { key: "q0", title: "Color", description: "Which color?", type: "string", custom: true, options: [{ value: "Red", label: "Red", description: "warm" }, { value: "Blue", label: "Blue" }] },
+        { key: "q1", title: "Extras", description: "Which extras?", type: "multiselect", custom: true, options: [{ value: "a", label: "A" }] },
       ],
     };
     const [opened] = mapped([event("form.created", { form })]);
@@ -87,9 +88,17 @@ describe("OpenCode 2 events", () => {
     const questions = (opened as { request: { questions: unknown[] } }).request.questions;
     expect(questions).toEqual([
       { question: "Which color?", header: "Color", options: [{ label: "Red", description: "warm" }, { label: "Blue", description: undefined }], multiple: false, key: "q0" },
-      { question: "Which extras?", header: "Extras", options: [{ label: "A", description: undefined }], multiple: true, key: "q1" },
+      { question: "Which extras?", header: "Extras", options: [{ label: "A", value: "a", description: undefined }], multiple: true, key: "q1" },
     ]);
     expect(translate([event("form.created", { form: { ...form, fields: [] } })])).toEqual([]);
+  });
+
+  it("answers a fixed choice with the option's value, not its label", () => {
+    const field = { key: "choice", type: "string", required: true, custom: false, options: [{ value: "allow", label: "Allow search" }, { value: "disable", label: "Disable web search" }] };
+    const [opened] = translate([event("form.created", { form: { id: "frm_3", sessionID: ROOT, title: "Web Search", metadata: { kind: "websearch.provider" }, fields: [field] } })]);
+    const [spec] = (opened as unknown as { questions: QuestionSpec[] }).questions;
+    expect(spec.choiceOnly).toBe(true);
+    expect(answerValueOf(spec, ["Disable web search"])).toBe("disable");
   });
 
   it("maps typed fields of other forms and leaves out hidden ones", () => {
